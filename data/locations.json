@@ -1098,5 +1098,35 @@
       "x": 8563,
       "y": 10560
     }
+  },
+  {
+    "id": "svyataya-zemlya-legatuvaliya",
+    "name": "Святая Земля / Легатувалия",
+    "type": "city",
+    "descriptionFile": "data/descriptions/city/svyataya-zemlya-legatuvaliya.md",
+    "coordinates": {
+      "x": 8832,
+      "y": 4644
+    }
+  },
+  {
+    "id": "letaira",
+    "name": "Летаира",
+    "type": "kingdom",
+    "descriptionFile": "data/descriptions/kingdom/letaira.md",
+    "coordinates": {
+      "x": 9378,
+      "y": 3284
+    }
+  },
+  {
+    "id": "albagladianskoe-gertsegstvo",
+    "name": "Албагладианское Герцогство",
+    "type": "kingdom",
+    "descriptionFile": "data/descriptions/kingdom/albagladianskoe-gertsegstvo.md",
+    "coordinates": {
+      "x": 10136,
+      "y": 3120
+    }
   }
 ]
