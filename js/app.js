@@ -14,7 +14,8 @@ async function loadData(){
 function applyTheme(mode=state.themeMode){
   state.themeMode=mode;
   const theme=state.config.theme||{};
-  const colors=(mode==="dark"?theme.darkColors:theme.colors)||theme.colors||{};
+  const experimental=theme.experimental||{};
+  const colors=(mode==="dark"?experimental.darkColors||theme.darkColors:experimental.colors||theme.colors)||theme.colors||{};
   Object.entries(colors).forEach(([name,value])=>{
     if(/^[a-z-]+$/.test(name)&&/^#[0-9a-f]{6}(?:[0-9a-f]{2})?$/i.test(value))document.documentElement.style.setProperty(`--${name}`,value);
   });
@@ -673,6 +674,7 @@ function setupSidebarResize(){
 }
 function setupUI(){
   setupSidebarResize();
+  setupSocialLinks();
   try{state.themeMode=localStorage.getItem("worldAtlasTheme")==="dark"?"dark":"light";}catch(error){}
   applyTheme(state.themeMode);
   $("#theme-toggle").addEventListener("click",()=>{
@@ -725,6 +727,36 @@ function setupUI(){
     if(state.addPointMode){setPointPlacementMode(false);return;}
     if(state.selected||$("#add-point-form"))closeDetail();
     setPointPlacementMode(true);
+  });
+}
+function setupSocialLinks(){
+  const menu=$("#social-menu"),container=$("#social-links");
+  menu.hidden=true;
+  container.replaceChildren();
+  const networks=[
+    ["discord","Дискорд",'<path d="M19.4 5.1a16 16 0 0 0-4-1.3l-.5 1a14 14 0 0 0-5.8 0l-.5-1a16 16 0 0 0-4 1.3C2.1 9 1.4 12.8 1.8 16.5a16 16 0 0 0 4.9 2.5l1.1-1.8-1.7-.8.4-.3a11.5 11.5 0 0 0 11 0l.4.3-1.7.8 1.1 1.8a16 16 0 0 0 4.9-2.5c.5-4.3-.8-8-2.8-11.4ZM8.8 14.5c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Zm6.4 0c-.9 0-1.6-.8-1.6-1.8s.7-1.8 1.6-1.8 1.6.8 1.6 1.8-.7 1.8-1.6 1.8Z"/>'],
+    ["youtube","YouTube",'<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.2 31.2 0 0 0 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8ZM9.6 15.6V8.4L15.8 12Z"/>'],
+    ["telegram","Телеграм",'<path d="M22 2 2 10.2l6.9 2.6L18.6 5 10 14.3l.7 6.1 3.8-5.3 5.5 2.9L22 2Z"/>'],
+    ["tiktok","TikTok",'<path d="M19.6 6.3a5.9 5.9 0 0 1-3.6-1.2v8.1a6.1 6.1 0 1 1-5.2-6v3.5a2.7 2.7 0 1 0 1.7 2.5V2h3.5a5.9 5.9 0 0 0 3.6 3.6v.7Z"/>']
+  ];
+  const links=networks.flatMap(([id,label,icon])=>{
+    const value=state.config.socialLinks?.[id];
+    if(typeof value!=="string"||!value.trim())return [];
+    let url;
+    try{url=new URL(value.trim());}catch(error){console.warn(`Недопустимая ссылка на соцсеть: ${id}`);return [];}
+    if(url.protocol!=="https:"&&url.protocol!=="http:"){console.warn(`Недопустимая ссылка на соцсеть: ${id}`);return [];}
+    return [`<a href="${escapeHtml(url.href)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${icon}</svg></a>`];
+  });
+  if(!links.length)return;
+  container.innerHTML=links.join("");
+  menu.hidden=false;
+  document.addEventListener("click",event=>{
+    if(!menu.contains(event.target))menu.open=false;
+  });
+  menu.addEventListener("keydown",event=>{
+    if(event.key!=="Escape")return;
+    menu.open=false;
+    menu.querySelector("summary").focus();
   });
 }
 (async function start(){
